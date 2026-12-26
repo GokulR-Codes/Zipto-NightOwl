@@ -1,0 +1,741 @@
+{
+  "queries": [
+    [
+      "1",
+      "Delivered orders across all 16 weeks",
+      "SELECT COUNT(*) AS delivered_orders\nFROM delivered_orders;\n\n"
+    ],
+    [
+      "2",
+      "Net GMV and city rank since launch",
+      "WITH city_gmv AS (\n    SELECT city, SUM(gmv - refunded_gmv) AS net_gmv\n    FROM launch_orders\n    GROUP BY city\n)\nSELECT RANK() OVER (ORDER BY net_gmv DESC) AS city_rank,\n       city, ROUND(net_gmv, 2) AS net_gmv_inr\nFROM city_gmv\nORDER BY city_rank, city;\n\n"
+    ],
+    [
+      "3",
+      "Night share of delivered orders since launch",
+      "SELECT SUM(CASE WHEN hour_band = 'Night' THEN 1 ELSE 0 END) AS night_orders, COUNT(*) AS total_orders,\n       ROUND(100.0 * SUM(CASE WHEN hour_band = 'Night' THEN 1 ELSE 0 END) / COUNT(*), 2) AS night_pct\nFROM launch_orders;\n\n"
+    ],
+    [
+      "4",
+      "Average gross order value since launch",
+      "SELECT hour_band, ROUND(AVG(gmv), 2) AS aov_inr\nFROM launch_orders\nGROUP BY hour_band\nORDER BY hour_band DESC;\n\n"
+    ],
+    [
+      "5",
+      "On-time delivery since launch",
+      "SELECT hour_band, SUM(CASE WHEN delivered_minutes <= promised_minutes THEN 1 ELSE 0 END) AS on_time_orders,\n       COUNT(*) AS delivered_orders,\n       ROUND(100.0 * SUM(CASE WHEN delivered_minutes <= promised_minutes THEN 1 ELSE 0 END) / COUNT(*), 2) AS on_time_pct\nFROM launch_orders\nGROUP BY hour_band\nORDER BY hour_band DESC;\n\n"
+    ],
+    [
+      "6",
+      "Contribution margin per order since launch",
+      "SELECT hour_band, SUM(order_count) AS delivered_orders,\n       ROUND(SUM(contribution_margin), 2) AS contribution_margin_inr,\n       ROUND(SUM(contribution_margin) / SUM(order_count), 2) AS margin_per_order_inr\nFROM margin_ledger\nGROUP BY hour_band\nORDER BY hour_band DESC;\n\n"
+    ],
+    [
+      "7",
+      "City with the lowest night contribution margin per order",
+      "WITH city_margin AS (\n    SELECT city, SUM(contribution_margin) / SUM(order_count) AS margin_per_order\n    FROM margin_ledger\n    WHERE hour_band = 'Night'\n    GROUP BY city\n    HAVING SUM(order_count) > 0\n)\nSELECT city, ROUND(margin_per_order, 2) AS margin_per_night_order_inr\nFROM city_margin\nWHERE margin_per_order = (SELECT MIN(margin_per_order) FROM city_margin)\nORDER BY city;\n\n"
+    ],
+    [
+      "8",
+      "Night repeat rate since launch",
+      "WITH per_customer AS (\n    SELECT customer_id, COUNT(*) AS night_orders\n    FROM launch_orders\n    WHERE hour_band = 'Night'\n    GROUP BY customer_id\n)\nSELECT SUM(CASE WHEN night_orders >= 2 THEN 1 ELSE 0 END) AS repeat_customers, COUNT(*) AS night_customers,\n       ROUND(100.0 * SUM(CASE WHEN night_orders >= 2 THEN 1 ELSE 0 END) / COUNT(*), 2) AS repeat_pct\nFROM per_customer;\n\n"
+    ],
+    [
+      "9",
+      "Refunded GMV as a share of gross GMV",
+      "SELECT hour_band, ROUND(SUM(refunded_gmv), 2) AS refunded_gmv_inr,\n       ROUND(SUM(gmv), 2) AS gross_gmv_inr,\n       ROUND(100.0 * SUM(refunded_gmv) / SUM(gmv), 2) AS refund_pct\nFROM launch_orders\nGROUP BY hour_band\nORDER BY hour_band DESC;\n\n"
+    ],
+    [
+      "10",
+      "Duplicate rows removed across all source statuses",
+      "SELECT (SELECT COUNT(*) FROM raw_orders)\n       - (SELECT COUNT(*) FROM canonical_orders) AS duplicate_rows_removed;\n\n"
+    ],
+    [
+      "11",
+      "Raw rows with UTC-stamped timestamps",
+      "SELECT COUNT(*) AS utc_rows\nFROM raw_orders\nWHERE created_at LIKE '%Z';\n\n"
+    ],
+    [
+      "12",
+      "Night orders per assigned user and relative lift versus control",
+      "WITH by_group AS (\n    SELECT a.experiment_group, COUNT(DISTINCT a.customer_id) AS assigned_users,\n           COUNT(o.order_id) AS night_orders,\n           1.0 * COUNT(o.order_id) / COUNT(DISTINCT a.customer_id) AS night_orders_per_user\n    FROM experiment_assignment AS a\n    LEFT JOIN launch_orders AS o ON o.customer_id = a.customer_id\n        AND o.hour_band = 'Night' AND o.placed_ist >= a.assigned_at\n    GROUP BY a.experiment_group\n)\nSELECT experiment_group, assigned_users, night_orders,\n       ROUND(night_orders_per_user, 6) AS night_orders_per_user,\n       CASE WHEN experiment_group = 'free_delivery' THEN ROUND(100.0 * (\n           night_orders_per_user / (SELECT night_orders_per_user FROM by_group\n                                    WHERE experiment_group = 'control') - 1), 2)\n       END AS lift_vs_control_pct\nFROM by_group\nORDER BY experiment_group DESC;\n"
+    ]
+  ],
+  "answers": [
+    [
+      [
+        316981
+      ]
+    ],
+    [
+      [
+        1,
+        "Bengaluru",
+        32123771.74
+      ],
+      [
+        2,
+        "Mumbai",
+        29164027.49
+      ],
+      [
+        3,
+        "Gurugram",
+        17017372.66
+      ],
+      [
+        4,
+        "Hyderabad",
+        16815852.52
+      ]
+    ],
+    [
+      [
+        29343,
+        173726,
+        16.89
+      ]
+    ],
+    [
+      [
+        "Night",
+        475.08
+      ],
+      [
+        "Day",
+        575.3
+      ]
+    ],
+    [
+      [
+        "Night",
+        23566,
+        29343,
+        80.31
+      ],
+      [
+        "Day",
+        96136,
+        144383,
+        66.58
+      ]
+    ],
+    [
+      [
+        "Night",
+        29343,
+        -631513.43,
+        -21.52
+      ],
+      [
+        "Day",
+        144383,
+        14030313.76,
+        97.17
+      ]
+    ],
+    [
+      [
+        "Hyderabad",
+        -52.14
+      ]
+    ],
+    [
+      [
+        7687,
+        8968,
+        85.72
+      ]
+    ],
+    [
+      [
+        "Night",
+        378998.28,
+        13940154.26,
+        2.72
+      ],
+      [
+        "Day",
+        1503782.75,
+        83063651.18,
+        1.81
+      ]
+    ],
+    [
+      [
+        3702
+      ]
+    ],
+    [
+      [
+        102224
+      ]
+    ],
+    [
+      [
+        "free_delivery",
+        21098,
+        15754,
+        0.746706,
+        14.85
+      ],
+      [
+        "control",
+        20902,
+        13589,
+        0.650129,
+        null
+      ]
+    ]
+  ],
+  "economics": [
+    {
+      "city": "Bengaluru",
+      "band": "Night",
+      "orders": 10070,
+      "gross": 4806626.25,
+      "discount": 108174.99,
+      "fee": 118275.0,
+      "revenue": 1151934.2772,
+      "rider": 584060.0,
+      "pack": 70490.0,
+      "refund": 133805.16,
+      "fixed": 515200.0,
+      "margin": -17815.722800000105
+    },
+    {
+      "city": "Gurugram",
+      "band": "Night",
+      "orders": 5239,
+      "gross": 2469618.56,
+      "discount": 57209.25,
+      "fee": 59625.0,
+      "revenue": 590355.0482,
+      "rider": 303862.0,
+      "pack": 36673.0,
+      "refund": 67463.41,
+      "fixed": 515200.0,
+      "margin": -265379.95180000004
+    },
+    {
+      "city": "Hyderabad",
+      "band": "Night",
+      "orders": 5061,
+      "gross": 2420228.8,
+      "discount": 56052.32,
+      "fee": 60150.0,
+      "revenue": 580268.8256,
+      "rider": 293538.0,
+      "pack": 35427.0,
+      "refund": 58201.1,
+      "fixed": 515200.0,
+      "margin": -263896.1744
+    },
+    {
+      "city": "Mumbai",
+      "band": "Night",
+      "orders": 8973,
+      "gross": 4243680.65,
+      "discount": 96642.38,
+      "fee": 101675.0,
+      "revenue": 1014023.4194,
+      "rider": 520434.0,
+      "pack": 62811.0,
+      "refund": 119528.61,
+      "fixed": 515200.0,
+      "margin": -84421.58059999999
+    },
+    {
+      "city": "Bengaluru",
+      "band": "Day",
+      "orders": 48679,
+      "gross": 27962302.45,
+      "discount": 569550.8,
+      "fee": 730185.0,
+      "revenue": 6756590.363,
+      "rider": 1694742.0,
+      "pack": 340753.0,
+      "refund": 511351.8,
+      "fixed": 0,
+      "margin": 4721095.363
+    },
+    {
+      "city": "Gurugram",
+      "band": "Day",
+      "orders": 25770,
+      "gross": 14882048.36,
+      "discount": 306093.25,
+      "fee": 386550.0,
+      "revenue": 3593260.1242,
+      "rider": 897068.0,
+      "pack": 180390.0,
+      "refund": 266830.85,
+      "fixed": 0,
+      "margin": 2515802.1242
+    },
+    {
+      "city": "Hyderabad",
+      "band": "Day",
+      "orders": 25581,
+      "gross": 14712791.02,
+      "discount": 301868.26,
+      "fee": 383715.0,
+      "revenue": 3554118.0072,
+      "rider": 890202.0,
+      "pack": 179067.0,
+      "refund": 258966.2,
+      "fixed": 0,
+      "margin": 2484849.0072
+    },
+    {
+      "city": "Mumbai",
+      "band": "Day",
+      "orders": 44353,
+      "gross": 25506509.35,
+      "discount": 515594.51,
+      "fee": 665295.0,
+      "revenue": 6163296.2648,
+      "rider": 1544258.0,
+      "pack": 310471.0,
+      "refund": 466633.9,
+      "fixed": 0,
+      "margin": 4308567.2648
+    }
+  ],
+  "stores": [
+    [
+      "Bengaluru",
+      "SBEN00",
+      56,
+      128800.0,
+      2517,
+      -5952.618799999997,
+      2455.2302289647423,
+      18597.851261244563,
+      32196.75
+    ],
+    [
+      "Bengaluru",
+      "SBEN01",
+      56,
+      128800.0,
+      2588,
+      636.616399999999,
+      2398.695322376738,
+      23272.526026295847,
+      33589.02
+    ],
+    [
+      "Bengaluru",
+      "SBEN02",
+      56,
+      128800.0,
+      2494,
+      -6855.600000000006,
+      2330.045792948448,
+      15746.97400696727,
+      32212.579999999998
+    ],
+    [
+      "Bengaluru",
+      "SBEN03",
+      56,
+      128800.0,
+      2471,
+      -5644.1204,
+      2368.4087652760218,
+      17812.85237246804,
+      35806.81
+    ],
+    [
+      "Gurugram",
+      "SGUR00",
+      56,
+      128800.0,
+      1269,
+      -67416.6304,
+      1169.2812006319116,
+      -60299.88249526065,
+      15708.9
+    ],
+    [
+      "Gurugram",
+      "SGUR01",
+      56,
+      128800.0,
+      1340,
+      -67436.81719999999,
+      1183.154028436019,
+      -55198.8231006319,
+      14864.26
+    ],
+    [
+      "Gurugram",
+      "SGUR02",
+      56,
+      128800.0,
+      1308,
+      -64234.8434,
+      1199.0086887835703,
+      -53037.36161548183,
+      17775.91
+    ],
+    [
+      "Gurugram",
+      "SGUR03",
+      56,
+      128800.0,
+      1322,
+      -66291.6608,
+      1175.2266982622434,
+      -57966.208085782,
+      19114.34
+    ],
+    [
+      "Hyderabad",
+      "SHYD00",
+      56,
+      128800.0,
+      1260,
+      -67813.49239999999,
+      1283.3117126775662,
+      -50813.78567815598,
+      11829.28
+    ],
+    [
+      "Hyderabad",
+      "SHYD01",
+      56,
+      128800.0,
+      1263,
+      -66070.15460000001,
+      1197.3578129187886,
+      -53350.089365103195,
+      13678.93
+    ],
+    [
+      "Hyderabad",
+      "SHYD02",
+      56,
+      128800.0,
+      1240,
+      -67020.5756,
+      1175.3696060037523,
+      -54985.937199678374,
+      11554.27
+    ],
+    [
+      "Hyderabad",
+      "SHYD03",
+      56,
+      128800.0,
+      1298,
+      -62991.951799999995,
+      1153.381399088716,
+      -51721.286552023594,
+      21138.62
+    ],
+    [
+      "Mumbai",
+      "SMUM00",
+      56,
+      128800.0,
+      2169,
+      -21832.701,
+      1970.7347297729455,
+      -4294.996274480334,
+      29171.38
+    ],
+    [
+      "Mumbai",
+      "SMUM01",
+      56,
+      128800.0,
+      2248,
+      -21989.735199999996,
+      2077.8618484170133,
+      -2344.1083593859803,
+      29033.94
+    ],
+    [
+      "Mumbai",
+      "SMUM02",
+      56,
+      128800.0,
+      2311,
+      -14538.246400000004,
+      2100.095778701631,
+      1748.713527406464,
+      31552.56
+    ],
+    [
+      "Mumbai",
+      "SMUM03",
+      56,
+      128800.0,
+      2245,
+      -26060.898,
+      2071.798049248481,
+      -1195.354755676366,
+      29770.73
+    ]
+  ],
+  "arms": [
+    [
+      "control",
+      13589,
+      25.0,
+      61.98528149238354,
+      37.105582883940166
+    ],
+    [
+      "free_delivery",
+      15754,
+      0.0,
+      37.25838391519614,
+      61.73107253484298
+    ]
+  ],
+  "pilot": {
+    "Bengaluru": {
+      "orders": 4776.1900547829755,
+      "variable": 295315.10183348786,
+      "cost": 257600.0,
+      "floor": 0.8722886110485696,
+      "refund_rate": 0.028923289533479852,
+      "scenarios": [
+        {
+          "demand": 0.9,
+          "leakage": 0,
+          "margin": 8183.591650139075,
+          "half_width": 14848.719345500278,
+          "low": -6665.127695361203,
+          "high": 23032.310995639353
+        },
+        {
+          "demand": 0.9,
+          "leakage": 0.22,
+          "margin": -4771.81975448798,
+          "half_width": 14274.573120948995,
+          "low": -19046.392875436977,
+          "high": 9502.753366461015
+        },
+        {
+          "demand": 0.9,
+          "leakage": 1,
+          "margin": -50704.642007256625,
+          "half_width": 14960.986522752255,
+          "low": -65665.62853000888,
+          "high": -35743.65548450437
+        },
+        {
+          "demand": 1.0,
+          "leakage": 0,
+          "margin": 37715.10183348786,
+          "half_width": 16498.577050555865,
+          "low": 21216.524782931996,
+          "high": 54213.67888404372
+        },
+        {
+          "demand": 1.0,
+          "leakage": 0.22,
+          "margin": 23320.200272791146,
+          "half_width": 15860.636801054437,
+          "low": 7459.563471736708,
+          "high": 39180.837073845585
+        },
+        {
+          "demand": 1.0,
+          "leakage": 1,
+          "margin": -27716.268896951806,
+          "half_width": 16623.31835861362,
+          "low": -44339.58725556542,
+          "high": -11092.950538338187
+        }
+      ]
+    },
+    "Gurugram": {
+      "orders": 2363.3353080568722,
+      "variable": 144348.8623514218,
+      "cost": 257600.0,
+      "floor": 1.7845655019633255,
+      "refund_rate": 0.029189905142915733,
+      "scenarios": [
+        {
+          "demand": 0.9,
+          "leakage": 0,
+          "margin": -127686.02388372038,
+          "half_width": 10497.51297598746,
+          "low": -138183.53685970785,
+          "high": -117188.51090773293
+        },
+        {
+          "demand": 0.9,
+          "leakage": 0.22,
+          "margin": -134112.93303521327,
+          "half_width": 10033.213760040398,
+          "low": -144146.14679525368,
+          "high": -124079.71927517287
+        },
+        {
+          "demand": 0.9,
+          "leakage": 1,
+          "margin": -156899.24729959716,
+          "half_width": 11021.256546157823,
+          "low": -167920.50384575498,
+          "high": -145877.99075343934
+        },
+        {
+          "demand": 1.0,
+          "leakage": 0,
+          "margin": -113251.13764857821,
+          "half_width": 11663.903306652732,
+          "low": -124915.04095523094,
+          "high": -101587.23434192548
+        },
+        {
+          "demand": 1.0,
+          "leakage": 0.22,
+          "margin": -120392.14781690363,
+          "half_width": 11148.015288933775,
+          "low": -131540.1631058374,
+          "high": -109244.13252796985
+        },
+        {
+          "demand": 1.0,
+          "leakage": 1,
+          "margin": -145710.27477733017,
+          "half_width": 12245.840606842026,
+          "low": -157956.11538417218,
+          "high": -133464.43417048815
+        }
+      ]
+    },
+    "Hyderabad": {
+      "orders": 2404.7102653444117,
+      "variable": 152164.45060251944,
+      "cost": 257600.0,
+      "floor": 1.6929052678203855,
+      "refund_rate": 0.020592819249140106,
+      "scenarios": [
+        {
+          "demand": 0.9,
+          "leakage": 0,
+          "margin": -120651.99445773251,
+          "half_width": 10828.402451490634,
+          "low": -131480.39690922314,
+          "high": -109823.59200624187
+        },
+        {
+          "demand": 0.9,
+          "leakage": 0.22,
+          "margin": -125366.2438122273,
+          "half_width": 10549.115994194002,
+          "low": -135915.3598064213,
+          "high": -114817.1278180333
+        },
+        {
+          "demand": 0.9,
+          "leakage": 1,
+          "margin": -142080.40061452694,
+          "half_width": 10714.532744611586,
+          "low": -152794.93335913852,
+          "high": -131365.86786991535
+        },
+        {
+          "demand": 1.0,
+          "leakage": 0,
+          "margin": -105435.54939748056,
+          "half_width": 12031.558279434037,
+          "low": -117467.1076769146,
+          "high": -93403.99111804651
+        },
+        {
+          "demand": 1.0,
+          "leakage": 0.22,
+          "margin": -110673.6042358081,
+          "half_width": 11721.239993548892,
+          "low": -122394.844229357,
+          "high": -98952.36424225921
+        },
+        {
+          "demand": 1.0,
+          "leakage": 1,
+          "margin": -129244.88957169659,
+          "half_width": 11905.036382901762,
+          "low": -141149.92595459835,
+          "high": -117339.85318879483
+        }
+      ]
+    },
+    "Mumbai": {
+      "orders": 4110.245203070035,
+      "variable": 254557.1270689319,
+      "cost": 257600.0,
+      "floor": 1.0119535955096008,
+      "refund_rate": 0.028501404126764367,
+      "scenarios": [
+        {
+          "demand": 0.9,
+          "leakage": 0,
+          "margin": -28498.585637961252,
+          "half_width": 13866.146583228712,
+          "low": -42364.73222118997,
+          "high": -14632.43905473254
+        },
+        {
+          "demand": 0.9,
+          "leakage": 0.22,
+          "margin": -39498.6140920099,
+          "half_width": 13329.997919347768,
+          "low": -52828.61201135767,
+          "high": -26168.61617266213
+        },
+        {
+          "demand": 0.9,
+          "leakage": 1,
+          "margin": -78498.71497454584,
+          "half_width": 13479.884771428062,
+          "low": -91978.5997459739,
+          "high": -65018.83020311778
+        },
+        {
+          "demand": 1.0,
+          "leakage": 0,
+          "margin": -3042.8729310680937,
+          "half_width": 15406.829536920792,
+          "low": -18449.702467988885,
+          "high": 12363.956605852698
+        },
+        {
+          "demand": 1.0,
+          "leakage": 0.22,
+          "margin": -15265.126768899878,
+          "half_width": 14811.108799275298,
+          "low": -30076.235568175176,
+          "high": -454.01796962457956
+        },
+        {
+          "demand": 1.0,
+          "leakage": 1,
+          "margin": -58598.57219393985,
+          "half_width": 14977.64974603118,
+          "low": -73576.22193997103,
+          "high": -43620.92244790867
+        }
+      ]
+    }
+  },
+  "service": [
+    [
+      "Day",
+      96136,
+      144383
+    ],
+    [
+      "Night",
+      8319,
+      29343
+    ]
+  ]
+}

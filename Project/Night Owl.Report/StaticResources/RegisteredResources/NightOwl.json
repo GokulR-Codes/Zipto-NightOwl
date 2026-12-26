@@ -1,0 +1,13 @@
+{
+  "name": "Night Owl",
+  "dataColors": [
+    "#345BC9",
+    "#008579",
+    "#7057BB",
+    "#BA4256",
+    "#506582"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#152542",
+  "tableAccent": "#345BC9"
+}
