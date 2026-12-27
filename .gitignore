@@ -1,32 +1,32 @@
-# Organizer inputs and local data
-/data/
-/1797833337810-zippto_night_owl_v1.1/
-/raw/
-/orders.csv
-/customers.csv
-/stores.csv
-/riders.csv
-/experiment_assignment.csv
-/cost_rider_by_hour.csv
-/cost_sheet.json
+# Organizer files stay local
+data/
+raw/
+1797833337810-zippto_night_owl_v1.1/
+orders.csv
+customers.csv
+stores.csv
+riders.csv
+experiment_assignment.csv
+cost_rider_by_hour.csv
+cost_sheet.json
 *.sqlite
 *.sqlite3
 *.duckdb
 
-# Local Power BI and validation state
-**/.pbi/
-**/cache.abf
-/build/snapshot.json
-/build/native.pdf
-/build/guide_sections.pdf
-/build/*.schema.json
-/tmp/
-/output/
-/Zippto Night Owl - Hackathon.zip
-*.zip.part
+# Power BI Desktop and derived work files
+.pbi/
+*.abf
 *.pbix.part
+/supporting/build/snapshot.json
+/supporting/build/native.pdf
+/supporting/build/guide_sections.pdf
+/supporting/build/*.schema.json
+/supporting/Night Owl - Submission.zip
+*.zip.part
+tmp/
+output/
 
-# Python, Node, editor and OS files
+# Local environments and editor state
 __pycache__/
 *.py[cod]
 .venv/

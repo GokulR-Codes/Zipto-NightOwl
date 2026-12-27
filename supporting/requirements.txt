@@ -1,0 +1,5 @@
+numpy
+scipy
+pandas>=2.0
+reportlab
+PyMuPDF>=1.24.3

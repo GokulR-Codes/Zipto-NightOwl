@@ -1,0 +1,170 @@
+{
+  "cities": [
+    "Bengaluru",
+    "Gurugram",
+    "Hyderabad",
+    "Mumbai"
+  ],
+  "roster": [
+    [
+      7255,
+      7119
+    ],
+    [
+      3729,
+      3798
+    ],
+    [
+      3727,
+      3731
+    ],
+    [
+      6387,
+      6254
+    ]
+  ],
+  "cleanup": {
+    "duplicates": 3702,
+    "utc": 102224
+  },
+  "all": {
+    "orders": 316981,
+    "gmv": 17963120620,
+    "refunded": 337455345,
+    "margin": 27362903.98579949,
+    "onTime": 214986,
+    "buyerCount": 40334,
+    "repeated": 37611
+  },
+  "post": {
+    "orders": 173726,
+    "gmv": 9700380544,
+    "refunded": 188278103,
+    "margin": 13398800.329600137,
+    "onTime": 119702,
+    "buyerCount": 37580,
+    "repeated": 31717
+  },
+  "band": [
+    {
+      "orders": 29343,
+      "gmv": 1394015426,
+      "refunded": 37899828,
+      "margin": -631513.4295999978,
+      "onTime": 23566,
+      "buyerCount": 8968,
+      "repeated": 7687
+    },
+    {
+      "orders": 144383,
+      "gmv": 8306365118,
+      "refunded": 150378275,
+      "margin": 14030313.759200111,
+      "onTime": 96136,
+      "buyerCount": 36352,
+      "repeated": 29155
+    }
+  ],
+  "byCity": [
+    [
+      {
+        "orders": 10070,
+        "gmv": 480662625,
+        "refunded": 13380516,
+        "margin": -17815.722800000163,
+        "onTime": 8082,
+        "buyerCount": 3089,
+        "repeated": 2655
+      },
+      {
+        "orders": 48679,
+        "gmv": 2796230245,
+        "refunded": 51135180,
+        "margin": 4721095.363000026,
+        "onTime": 32350,
+        "buyerCount": 12393,
+        "repeated": 9919
+      }
+    ],
+    [
+      {
+        "orders": 5239,
+        "gmv": 246961856,
+        "refunded": 6746341,
+        "margin": -265379.9518000004,
+        "onTime": 4187,
+        "buyerCount": 1583,
+        "repeated": 1359
+      },
+      {
+        "orders": 25770,
+        "gmv": 1488204836,
+        "refunded": 26683085,
+        "margin": 2515802.1241999804,
+        "onTime": 17061,
+        "buyerCount": 6557,
+        "repeated": 5237
+      }
+    ],
+    [
+      {
+        "orders": 5061,
+        "gmv": 242022880,
+        "refunded": 5820110,
+        "margin": -263896.1744,
+        "onTime": 4053,
+        "buyerCount": 1560,
+        "repeated": 1321
+      },
+      {
+        "orders": 25581,
+        "gmv": 1471279102,
+        "refunded": 25896620,
+        "margin": 2484849.0071999826,
+        "onTime": 17091,
+        "buyerCount": 6484,
+        "repeated": 5146
+      }
+    ],
+    [
+      {
+        "orders": 8973,
+        "gmv": 424368065,
+        "refunded": 11952861,
+        "margin": -84421.5806000008,
+        "onTime": 7244,
+        "buyerCount": 2736,
+        "repeated": 2352
+      },
+      {
+        "orders": 44353,
+        "gmv": 2550650935,
+        "refunded": 46663390,
+        "margin": 4308567.264800007,
+        "onTime": 29634,
+        "buyerCount": 10918,
+        "repeated": 8853
+      }
+    ]
+  ],
+  "byArm": [
+    {
+      "orders": 15754,
+      "gmv": 749159321,
+      "refunded": 20263601,
+      "margin": -446079.42200117855,
+      "onTime": 12660,
+      "buyerCount": 4542,
+      "repeated": 4002
+    },
+    {
+      "orders": 13589,
+      "gmv": 644856105,
+      "refunded": 17636227,
+      "margin": -185434.0075988775,
+      "onTime": 10906,
+      "buyerCount": 4426,
+      "repeated": 3685
+    }
+  ]
+}

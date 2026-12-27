@@ -1,0 +1,27 @@
+Requirement,Measure,Raw CSV,Dashboard,Difference,Method,Status
+Q1,All deliveries,316981.0,316981.0,0.0,"pandas vs embedded HTML runtime, rounded to 0 places",PASS
+Q2,1 Bengaluru,32123771.74,32123771.74,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q7,Bengaluru night CM per order,-1.77,-1.77,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q2,2 Mumbai,29164027.49,29164027.49,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q7,Mumbai night CM per order,-9.41,-9.41,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q2,3 Gurugram,17017372.66,17017372.66,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q7,Gurugram night CM per order,-50.65,-50.65,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q2,4 Hyderabad,16815852.52,16815852.52,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q7,Hyderabad night CM per order,-52.14,-52.14,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q3,Night share %,16.89,16.89,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q4,Night gross AOV,475.08,475.08,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q5,Night on time %,80.31,80.31,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q6,Night CM per order,-21.52,-21.52,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q6,Night contribution,-631513.43,-631513.43,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q9,Night refund %,2.72,2.72,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q4,Day gross AOV,575.3,575.3,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q5,Day on time %,66.58,66.58,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q6,Day CM per order,97.17,97.17,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q6,Day contribution,14030313.76,14030313.76,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q9,Day refund %,1.81,1.81,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q8,Night repeat %,85.72,85.72,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
+Q10,Duplicate rows,3702.0,3702.0,0.0,"pandas vs embedded HTML runtime, rounded to 0 places",PASS
+Q11,UTC rows,102224.0,102224.0,0.0,"pandas vs embedded HTML runtime, rounded to 0 places",PASS
+Q12,free_delivery orders per assigned user,0.746706,0.746706,0.0,"pandas vs embedded HTML runtime, rounded to 6 places",PASS
+Q12,control orders per assigned user,0.650129,0.650129,0.0,"pandas vs embedded HTML runtime, rounded to 6 places",PASS
+Q12,Lift %,14.85,14.85,0.0,"pandas vs embedded HTML runtime, rounded to 2 places",PASS
